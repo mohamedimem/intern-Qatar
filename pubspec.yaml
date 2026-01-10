@@ -37,6 +37,8 @@ dependencies:
   flutter_svg: ^2.2.3
   http: ^1.6.0
   shared_preferences: ^2.5.4
+  latlong2: ^0.9.1
+  flutter_map: ^8.2.2
 
 dev_dependencies:
   flutter_test:

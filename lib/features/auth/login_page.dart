@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:frontend_stage/core/configuration.dart';
+import 'package:frontend_stage/features/home/home_page.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -53,24 +55,13 @@ class _LoginPageState extends State<LoginPage> {
     return IOClient(ioClient);
   }
 
-  // Get the correct base URL based on platform
-  String getBaseUrl() {
-    if (Platform.isAndroid) {
-      return 'http://10.0.2.2:6064'; // Android emulator
-    } else if (Platform.isIOS) {
-      return 'http://192.168.1.100:6064'; // iOS simulator - use your Mac's local IP
-    } else {
-      return 'http://localhost:6064'; // Fallback
-    }
-  }
-
   Future<void> loginAPI(String email, String password) async {
     setState(() {
       _isLoading = true;
     });
 
     try {
-      final baseUrl = getBaseUrl();
+      final baseUrl = Configuration.getBaseUrl();
       final uri = Uri.parse('$baseUrl/cm/authentication/v99/login/');
 
       print('Attempting login to: $uri');
@@ -131,23 +122,28 @@ class _LoginPageState extends State<LoginPage> {
               //save token into SharedPreferences so i can use it in all placesz
               final SharedPreferences prefs =
                   await SharedPreferences.getInstance();
-              await prefs.setString('Token', decoded['data']['token']);
+              await prefs.setString(
+                'Token',
+                decoded['data']['token'].toString().trim(),
+              );
               final String? action = prefs.getString('Token');
               print(action);
+              //move to home Screen
             }
+            // Navigate to home screen
 
-            if (mounted) {
+            if (mounted && context.mounted) {
+              await Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => const HomePage()),
+              );
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Login successful!'),
                   backgroundColor: Colors.green,
                 ),
               );
-
-              // TODO: Navigate to next screen or save token
-              // Example: Navigator.pushReplacementNamed(context, '/dashboard');
             }
-            return;
           } else {
             print('Redirect login failed: ${redirectResponse.statusCode}');
             print('Response body: ${redirectResponse.body}');
@@ -179,6 +175,15 @@ class _LoginPageState extends State<LoginPage> {
         // Check if token exists before printing
         if (decoded['data'] != null && decoded['data']['token'] != null) {
           print('JWT Token: ${decoded['data']['token']}');
+          //save token into SharedPreferences so i can use it in all placesz
+          final SharedPreferences prefs = await SharedPreferences.getInstance();
+          await prefs.setString(
+            'Token',
+            decoded['data']['token'].toString().trim(),
+          );
+          final String? action = prefs.getString('Token');
+          print(action);
+          //move to home Screen
         }
 
         if (mounted) {
@@ -187,6 +192,10 @@ class _LoginPageState extends State<LoginPage> {
               content: Text('Login successful!'),
               backgroundColor: Colors.green,
             ),
+          );
+          await Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const HomePage()),
           );
 
           // TODO: Navigate to next screen or save token

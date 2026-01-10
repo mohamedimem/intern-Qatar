@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:frontend_stage/features/auth/login_page.dart';
+import 'package:frontend_stage/features/home/home_page.dart';
 
 void main() {
   runApp(const MyApp());
